@@ -1548,9 +1548,7 @@ def extract_lab_report(uploaded_file):
     from PIL import Image
 
     import os
-    if os.path.exists("/opt/homebrew/bin/tesseract"):
-     pytesseract.pytesseract.tesseract_cmd = "/opt/homebrew/bin/tesseract"
-
+   
     file_bytes = uploaded_file.getvalue()
     filename = uploaded_file.name.lower()
     extracted_text = ""
