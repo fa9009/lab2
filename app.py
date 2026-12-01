@@ -1,4 +1,4 @@
-import html 
+import html
 import re
 import os
 import streamlit as st
@@ -7,7 +7,6 @@ import lab_rules as rules
 from pathlib import Path
 from datetime import datetime
 from urllib.parse import quote_plus
-
 
 # =========================================================
 # FEROSLAB — APPLICATION
@@ -703,7 +702,7 @@ footer {
         padding-right: 1rem !important;
     }
 
-    
+
 
     [data-testid="stButton"] button,
     [data-testid="stFormSubmitButton"] button {
@@ -767,7 +766,6 @@ footer {
 </style>
 """, unsafe_allow_html=True)
 
-
 # =========================================================
 # ARABIC (RIGHT-TO-LEFT) LAYOUT
 # =========================================================
@@ -824,17 +822,17 @@ def test_name(key):
 
     if EN:
         return (
-            data.get("full_name")
-            or data.get("name")
-            or key
+                data.get("full_name")
+                or data.get("name")
+                or key
         )
 
     return (
-        data.get("ar_name")
-        or data.get("name_ar")
-        or data.get("full_name")
-        or data.get("name")
-        or key
+            data.get("ar_name")
+            or data.get("name_ar")
+            or data.get("full_name")
+            or data.get("name")
+            or key
     )
 
 
@@ -942,7 +940,6 @@ TIER_COLORS = {
     "none": "#64748B"
 }
 
-
 # Typical adult reference intervals, used ONLY when the patient has not entered
 # a range and lab_rules.py has no default. They are orientation guides, not
 # diagnostic cut-offs: laboratories differ, so the lab's own range always wins.
@@ -1004,6 +1001,7 @@ def guide_range(key):
 
     return entry.get(sex) or entry["any"]
 
+
 def effective_range(key, analysis, low_in, high_in):
     data = rules.LAB_TESTS.get(key, {})
 
@@ -1017,8 +1015,8 @@ def effective_range(key, analysis, low_in, high_in):
                     found = source.get(name)
 
                     if (
-                        isinstance(found, (int, float))
-                        and not isinstance(found, bool)
+                            isinstance(found, (int, float))
+                            and not isinstance(found, bool)
                     ):
                         return found
 
@@ -1054,15 +1052,15 @@ def result_tier(item):
         value = item.get("value")
 
         if (
-            isinstance(lo, (int, float))
-            and isinstance(value, (int, float))
+                isinstance(lo, (int, float))
+                and isinstance(value, (int, float))
         ):
             # Far below if the gap is large compared with the width of the
             # range (works for narrow ranges such as sodium)...
             if (
-                isinstance(hi, (int, float))
-                and hi > lo
-                and abs(value - lo) > 0.5 * (hi - lo)
+                    isinstance(hi, (int, float))
+                    and hi > lo
+                    and abs(value - lo) > 0.5 * (hi - lo)
             ):
                 return "far"
 
@@ -1169,10 +1167,10 @@ def range_bar(value, lo, hi, color, status="unknown", guide=False):
     if lo_ok:
         parts.append(f'<span class="{lo_cls}" style="width:{a:.1f}%"></span>')
 
-    parts.append(f'<span class="rz rz-ok" style="width:{b-a:.1f}%"></span>')
+    parts.append(f'<span class="rz rz-ok" style="width:{b - a:.1f}%"></span>')
 
     if hi_ok:
-        parts.append(f'<span class="{hi_cls}" style="width:{100-b:.1f}%"></span>')
+        parts.append(f'<span class="{hi_cls}" style="width:{100 - b:.1f}%"></span>')
 
     parts.append('</div>')
 
@@ -1358,14 +1356,14 @@ def render_result(item):
 
     if tier == "urgent":
         urgent = (
-            '<div style="margin-top:14px;padding:12px;'
-            'border-radius:10px;background:#FDECEA;'
-            'border:1px solid #B42318;color:#8A1B12;font-weight:700;">'
-            + tr(
-                "Potentially critical result. Contact a healthcare professional promptly.",
-                "نتيجة قد تكون حرجة. تواصل مع مختص صحي بشكل عاجل."
-            )
-            + '</div>'
+                '<div style="margin-top:14px;padding:12px;'
+                'border-radius:10px;background:#FDECEA;'
+                'border:1px solid #B42318;color:#8A1B12;font-weight:700;">'
+                + tr(
+            "Potentially critical result. Contact a healthcare professional promptly.",
+            "نتيجة قد تكون حرجة. تواصل مع مختص صحي بشكل عاجل."
+        )
+                + '</div>'
         )
 
     advice_bg = "var(--error-bg)" if is_red else "var(--surface-soft)"
@@ -1420,7 +1418,6 @@ def get_gemini_api_key():
         return str(st.secrets.get("GEMINI_API_KEY", "")).strip()
     except Exception:
         return ""
-
 
 
 def ask_gemini(user_message):
@@ -1497,10 +1494,10 @@ Introduce yourself as Dr. Fero only when appropriate.
 
     # Fastest models first; the later ones are fallbacks if Google is busy.
     for model_name in (
-        "gemini-2.5-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-2.5-flash-lite"
+            "gemini-2.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-2.5-flash-lite"
     ):
         started = False
 
@@ -1516,9 +1513,9 @@ Introduce yourself as Dr. Fero only when appropriate.
 
             # Stream the answer so words appear as soon as they are ready
             for chunk in client.models.generate_content_stream(
-                model=model_name,
-                contents=prompt,
-                config=config
+                    model=model_name,
+                    contents=prompt,
+                    config=config
             ):
                 text = getattr(chunk, "text", None)
 
@@ -1540,6 +1537,7 @@ Introduce yourself as Dr. Fero only when appropriate.
 
     raise last_error
 
+
 def extract_lab_report(uploaded_file):
     import io
     import re
@@ -1548,15 +1546,14 @@ def extract_lab_report(uploaded_file):
     from PIL import Image
     import os
     import shutil
-    
+
     tesseract_path = shutil.which("tesseract")
     if tesseract_path:
-       pytesseract.pytesseract.tesseract_cmd = tesseract_path
-   
+        pytesseract.pytesseract.tesseract_cmd = tesseract_path
+
     file_bytes = uploaded_file.getvalue()
     filename = uploaded_file.name.lower()
     extracted_text = ""
-
 
     # Read PDF files
     if filename.endswith(".pdf"):
@@ -1573,10 +1570,10 @@ def extract_lab_report(uploaded_file):
                     io.BytesIO(pix.tobytes("png"))
                 )
                 extracted_text += (
-                    pytesseract.image_to_string(
-                        image,
-                        config="--psm 4"
-                    ) + "\n"
+                        pytesseract.image_to_string(
+                            image,
+                            config="--psm 4"
+                        ) + "\n"
                 )
 
     # Read image files
@@ -1588,13 +1585,11 @@ def extract_lab_report(uploaded_file):
             Image.Resampling.LANCZOS
         )
 
-
         ocr_text = pytesseract.image_to_string(
             image,
             lang="eng",
             config="--psm 6"
         )
-
 
         extracted_text = ocr_text
 
@@ -1635,9 +1630,9 @@ def extract_lab_report(uploaded_file):
 
     def contains_alias(line, alias):
         pattern = (
-            r"(?<![a-z])"
-            + re.escape(alias.lower())
-            + r"(?![a-z])"
+                r"(?<![a-z])"
+                + re.escape(alias.lower())
+                + r"(?![a-z])"
         )
         return re.search(pattern, line.lower()) is not None
 
@@ -1661,8 +1656,8 @@ def extract_lab_report(uploaded_file):
             ]
 
             if any(
-                name and contains_alias(normalized, name)
-                for name in possible_names
+                    name and contains_alias(normalized, name)
+                    for name in possible_names
             ):
                 matches.append(test_key)
 
@@ -1689,9 +1684,9 @@ def extract_lab_report(uploaded_file):
 
         for match in reversed(ranges):
             cleaned_line = (
-                cleaned_line[:match.start()]
-                + " "
-                + cleaned_line[match.end():]
+                    cleaned_line[:match.start()]
+                    + " "
+                    + cleaned_line[match.end():]
             )
 
         numbers = re.findall(number_pattern, cleaned_line)
@@ -1731,28 +1726,35 @@ def extract_lab_report(uploaded_file):
         "results": results,
         "notes": notes
     }
+
+
 def render_dr_fero_chat():
     import time
     from urllib.parse import quote_plus
 
+    st.markdown("## Meet Dr. Fero")
+
     st.markdown(
-        "### " + tr("Chat with Dr. Fero", "تحدث مع د. فيرو")
+        "### Your friendly health information companion"
     )
 
     st.write(
         tr(
-            "Your personal health guide. Ask questions, describe symptoms, or find nearby medical care.",
-            "مرشدك الصحي الشخصي. اسأل عن صحتك أو صف أعراضك أو ابحث عن الرعاية الطبية القريبة."
+            "Dr. Fero helps you understand laboratory terminology and health concepts in simple language.",
+            "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة."
         )
     )
+    image_col, chat_col = st.columns([1, 2], vertical_alignment="top")
 
-   
+    with image_col:
+        st.image("dr_lens.png", width=220)
 
-    if "dr_fero_messages" not in st.session_state:
-        st.session_state.dr_fero_messages = []
+    with chat_col:
+        if "dr_fero_messages" not in st.session_state:
+            st.session_state.dr_fero_messages = []
 
-    if "dr_fero_mode" not in st.session_state:
-        st.session_state.dr_fero_mode = "general"
+        if "dr_fero_mode" not in st.session_state:
+            st.session_state.dr_fero_mode = "general"
 
     if not get_gemini_api_key():
         info_box(
@@ -1771,31 +1773,31 @@ def render_dr_fero_chat():
 
     with col1:
         if st.button(
-            "🩺 " + tr("Check symptoms", "فحص الأعراض"),
-            key="dr_fero_symptoms",
-            use_container_width=True
+                "🩺 " + tr("Check symptoms", "فحص الأعراض"),
+                key="dr_fero_symptoms",
+                use_container_width=True
         ):
             st.session_state.dr_fero_mode = "symptoms"
 
         if st.button(
-            "🧪 " + tr("Understand lab results", "فهم نتائج التحاليل"),
-            key="dr_fero_labs",
-            use_container_width=True
+                "🧪 " + tr("Understand lab results", "فهم نتائج التحاليل"),
+                key="dr_fero_labs",
+                use_container_width=True
         ):
             st.session_state.dr_fero_mode = "labs"
 
     with col2:
         if st.button(
-            "🏥 " + tr("Find nearby hospitals", "البحث عن مستشفيات قريبة"),
-            key="dr_fero_hospitals",
-            use_container_width=True
+                "🏥 " + tr("Find nearby hospitals", "البحث عن مستشفيات قريبة"),
+                key="dr_fero_hospitals",
+                use_container_width=True
         ):
             st.session_state.dr_fero_mode = "hospitals"
 
         if st.button(
-            "💚 " + tr("Health advice", "نصائح صحية"),
-            key="dr_fero_advice",
-            use_container_width=True
+                "💚 " + tr("Health advice", "نصائح صحية"),
+                key="dr_fero_advice",
+                use_container_width=True
         ):
             st.session_state.dr_fero_mode = "advice"
 
@@ -1842,8 +1844,8 @@ def render_dr_fero_chat():
 
         if patient_location.strip():
             maps_url = (
-                "https://www.google.com/maps/search/hospitals+near+"
-                + quote_plus(patient_location.strip())
+                    "https://www.google.com/maps/search/hospitals+near+"
+                    + quote_plus(patient_location.strip())
             )
 
             st.link_button(
@@ -2036,12 +2038,12 @@ def render_dr_fero_chat():
         )
 
         enhanced_prompt = (
-            safety_instructions
-            + "\n\n"
-            + mode_instructions.get(mode, mode_instructions["general"])
-            + "\n\n"
-            + tr("Patient's message: ", "رسالة المريض: ")
-            + prompt
+                safety_instructions
+                + "\n\n"
+                + mode_instructions.get(mode, mode_instructions["general"])
+                + "\n\n"
+                + tr("Patient's message: ", "رسالة المريض: ")
+                + prompt
         )
 
         answer = None
@@ -2049,10 +2051,10 @@ def render_dr_fero_chat():
 
         with st.chat_message("assistant", avatar="⚕️"):
             with st.spinner(
-                tr(
-                    "Dr. Fero is thinking...",
-                    "د. فيرو يفكر..."
-                )
+                    tr(
+                        "Dr. Fero is thinking...",
+                        "د. فيرو يفكر..."
+                    )
             ):
                 for attempt in range(3):
                     try:
@@ -2110,8 +2112,8 @@ def render_dr_fero_chat():
     # Clear chat
     if st.session_state.dr_fero_messages:
         if st.button(
-            tr("Clear chat", "مسح المحادثة"),
-            key="clear_dr_fero_chat"
+                tr("Clear chat", "مسح المحادثة"),
+                key="clear_dr_fero_chat"
         ):
             st.session_state.dr_fero_messages = []
             st.session_state.dr_fero_mode = "general"
@@ -2124,6 +2126,7 @@ def render_dr_fero_chat():
 
 try:
     import lab_info
+
     INFO = lab_info.LAB_TESTS
 except Exception:
     INFO = {}
@@ -2147,10 +2150,10 @@ for _k, _v in INFO.items():
 
 def find_info(key, data):
     for candidate in (
-        key,
-        data.get("name"),
-        data.get("full_name"),
-        data.get("name_en")
+            key,
+            data.get("name"),
+            data.get("full_name"),
+            data.get("name_en")
     ):
         if candidate and _norm(candidate) in INFO_INDEX:
             info_key = INFO_INDEX[_norm(candidate)]
@@ -2282,7 +2285,6 @@ LOW_HIGH = {
     },
 }
 
-
 CONTEXT_AR = {
     "HbA1c": "قد يتأثر بفقر الدم ومتغيرات الهيموغلوبين والحمل وأمراض الكلى واختلاف معدل تجدد خلايا الدم الحمراء.",
     "Fasting glucose": "تؤثر مدة الصيام والمرض الحاد والأدوية والحمل على تفسير النتيجة.",
@@ -2356,16 +2358,16 @@ def render_insight(key, data, info, info_key):
 
     if EN:
         measures = (
-            data.get("explanation")
-            or data.get("description")
-            or (info.get("explanation", "") if info else "")
+                data.get("explanation")
+                or data.get("description")
+                or (info.get("explanation", "") if info else "")
         )
     else:
         measures = (
-            data.get("ar_explanation")
-            or data.get("description_ar")
-            or (info.get("ar_explanation", "") if info else "")
-            or data.get("explanation")
+                data.get("ar_explanation")
+                or data.get("description_ar")
+                or (info.get("ar_explanation", "") if info else "")
+                or data.get("explanation")
         )
 
     st.markdown(
@@ -2401,8 +2403,8 @@ def render_insight(key, data, info, info_key):
         st.write(both["high"][idx])
 
     context = (
-        data.get("context")
-        or (info.get("context", "") if info else "")
+            data.get("context")
+            or (info.get("context", "") if info else "")
     )
 
     if not EN:
@@ -2487,8 +2489,8 @@ def maps_hospital_url():
     )
 
     return (
-        "https://www.google.com/maps/search/?api=1&query="
-        + quote_plus(query)
+            "https://www.google.com/maps/search/?api=1&query="
+            + quote_plus(query)
     )
 
 
@@ -2577,7 +2579,6 @@ def go_to_results():
 
 
 with st.sidebar:
-
     st.markdown("# ⚕️ FerosLab")
     st.caption(tr("YOUR HEALTH, MADE CLEAR", "صحتك، بشكل واضح"))
 
@@ -2622,7 +2623,6 @@ with st.sidebar:
         )
     )
 
-
 # =========================================================
 # HOME
 # =========================================================
@@ -2664,7 +2664,7 @@ if page == tr("Home", "الرئيسية"):
         """, unsafe_allow_html=True)
 
     st.markdown(
-        f"<div class='section-title'>{tr('Start with your results','ابدأ بنتائج تحاليلك')}</div>",
+        f"<div class='section-title'>{tr('Start with your results', 'ابدأ بنتائج تحاليلك')}</div>",
         unsafe_allow_html=True
     )
 
@@ -2690,8 +2690,8 @@ if page == tr("Home", "الرئيسية"):
         st.markdown(f"""
             <div class="card home-step-card">
             <div class="metric">01</div>
-            <strong>{tr("Enter","أدخل")}</strong>
-            <p class="muted">{tr("Add your laboratory values.","أضف قيم التحاليل.")}</p>
+            <strong>{tr("Enter", "أدخل")}</strong>
+            <p class="muted">{tr("Add your laboratory values.", "أضف قيم التحاليل.")}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -2699,8 +2699,8 @@ if page == tr("Home", "الرئيسية"):
         st.markdown(f"""
            <div class="card home-step-card">
             <div class="metric">02</div>
-            <strong>{tr("Understand","افهم")}</strong>
-            <p class="muted">{tr("Explore simple explanations.","اطّلع على شروحات مبسطة.")}</p>
+            <strong>{tr("Understand", "افهم")}</strong>
+            <p class="muted">{tr("Explore simple explanations.", "اطّلع على شروحات مبسطة.")}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -2708,8 +2708,8 @@ if page == tr("Home", "الرئيسية"):
         st.markdown(f"""
            <div class="card home-step-card">
             <div class="metric">03</div>
-            <strong>{tr("Take action","اتخذ خطوة")}</strong>
-            <p class="muted">{tr("Know when to seek professional help.","اعرف متى تطلب المساعدة الطبية.")}</p>
+            <strong>{tr("Take action", "اتخذ خطوة")}</strong>
+            <p class="muted">{tr("Know when to seek professional help.", "اعرف متى تطلب المساعدة الطبية.")}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -2724,7 +2724,6 @@ if page == tr("Home", "الرئيسية"):
         )
     )
 
-
     st.markdown(
         "### " + tr(
             "Upload your laboratory report",
@@ -2732,131 +2731,126 @@ if page == tr("Home", "الرئيسية"):
         )
     )
 
-
-
-
     uploaded = st.file_uploader(
-            tr(
-                "Upload PDF, image, or CSV",
-                "ارفع ملف PDF أو صورة أو CSV"
-            ),
-            type=["pdf", "png", "jpg", "jpeg", "csv"],
-            key="lab_report_uploader_2"
-        )
+        tr(
+            "Upload PDF, image, or CSV",
+            "ارفع ملف PDF أو صورة أو CSV"
+        ),
+        type=["pdf", "png", "jpg", "jpeg", "csv"],
+        key="lab_report_uploader_2"
+    )
 
     if uploaded:
 
-            if uploaded.name.lower().endswith(".csv"):
+        if uploaded.name.lower().endswith(".csv"):
 
-                try:
-                    df = pd.read_csv(uploaded)
+            try:
+                df = pd.read_csv(uploaded)
 
-                    st.dataframe(
-                        df,
-                        use_container_width=True
-                    )
+                st.dataframe(
+                    df,
+                    use_container_width=True
+                )
 
-                    info_box(
-                        tr(
-                            "Review your uploaded values and enter them above.",
-                            "راجع القيم المرفوعة وأدخلها أعلاه."
-                        )
-                    )
-
-                except Exception:
-
-                    error_box(
-                        tr(
-                            "Unable to read this CSV file.",
-                            "تعذر قراءة ملف CSV."
-                        )
-                    )
-
-            else:
-
-                success_box(
+                info_box(
                     tr(
-                        "Report uploaded successfully.",
-                        "تم رفع التقرير بنجاح."
+                        "Review your uploaded values and enter them above.",
+                        "راجع القيم المرفوعة وأدخلها أعلاه."
                     )
                 )
 
+            except Exception:
 
+                error_box(
+                    tr(
+                        "Unable to read this CSV file.",
+                        "تعذر قراءة ملف CSV."
+                    )
+                )
 
-                if st.button(
+        else:
+
+            success_box(
+                tr(
+                    "Report uploaded successfully.",
+                    "تم رفع التقرير بنجاح."
+                )
+            )
+
+            if st.button(
                     tr("Read my report", "اقرأ تقريري"),
                     key="extract_lab_report",
-                        disabled=False,
-                        use_container_width=True
-                ):
+                    disabled=False,
+                    use_container_width=True
+            ):
 
-                    try:
-                        with st.spinner(
+                try:
+                    with st.spinner(
                             tr(
                                 "Reading your laboratory report...",
                                 "جارٍ قراءة تقرير التحاليل..."
                             )
-                        ):
+                    ):
 
-                            extracted = extract_lab_report(uploaded)
+                        extracted = extract_lab_report(uploaded)
 
-                            st.session_state.extracted_lab_results = (
-                                extracted["results"]
-                            )
-
-                            st.session_state.extracted_lab_notes = (
-                                extracted["notes"]
-                            )
-
-                            st.session_state.extracted_lab_filename = uploaded.name
-
-                    except Exception as exc:
-
-                        error_box(
-                            tr(
-                                "Unable to extract this report. Please try another file or enter the values manually.",
-                                "تعذر استخراج البيانات من التقرير. يرجى تجربة ملف آخر أو إدخال القيم يدوياً."
-                            )
+                        st.session_state.extracted_lab_results = (
+                            extracted["results"]
                         )
 
-                        st.caption(
-                            f"{type(exc).__name__}: {exc}"
+                        st.session_state.extracted_lab_notes = (
+                            extracted["notes"]
                         )
 
-                if (
+                        st.session_state.extracted_lab_filename = uploaded.name
+
+                except Exception as exc:
+
+                    error_box(
+                        tr(
+                            "Unable to extract this report. Please try another file or enter the values manually.",
+                            "تعذر استخراج البيانات من التقرير. يرجى تجربة ملف آخر أو إدخال القيم يدوياً."
+                        )
+                    )
+
+                    st.caption(
+                        f"{type(exc).__name__}: {exc}"
+                    )
+
+            if (
                     st.session_state.get("extracted_lab_filename")
                     == uploaded.name
                     and "extracted_lab_results" in st.session_state
-                ):
+            ):
 
-                    results = st.session_state.extracted_lab_results
+                results = st.session_state.extracted_lab_results
 
-                    if results:
+                if results:
 
-                        st.markdown(
-                            "#### " + tr(
-                                "Extracted laboratory results",
-                                "نتائج التحاليل المستخرجة"
-                            )
+                    st.markdown(
+                        "#### " + tr(
+                            "Extracted laboratory results",
+                            "نتائج التحاليل المستخرجة"
                         )
+                    )
 
-                        st.info(
-                            tr(
-                                "Review and correct the extracted values before using them. AI extraction may contain errors.",
-                                "راجع القيم المستخرجة وصححها قبل استخدامها. قد يحتوي الاستخراج الآلي على أخطاء."
-                            )
+                    st.info(
+                        tr(
+                            "Review and correct the extracted values before using them. AI extraction may contain errors.",
+                            "راجع القيم المستخرجة وصححها قبل استخدامها. قد يحتوي الاستخراج الآلي على أخطاء."
                         )
+                    )
 
-                        edited_results = st.data_editor(
-                            pd.DataFrame(results),
-                            use_container_width=True,
-                            hide_index=True,
-                            num_rows="dynamic",
-                            key="review_extracted_lab_results"
-                        )
+                    edited_results = st.data_editor(
+                        pd.DataFrame(results),
+                        use_container_width=True,
+                        hide_index=True,
+                        num_rows="dynamic",
+                        key="review_extracted_lab_results"
+                    )
 
-                        st.session_state.reviewed_lab_results = edited_results
-                        if st.button(
+                    st.session_state.reviewed_lab_results = edited_results
+                    if st.button(
                             tr(
                                 "Analyze and save reviewed results",
                                 "حلّل النتائج التي تمت مراجعتها واحفظها"
@@ -2864,104 +2858,104 @@ if page == tr("Home", "الرئيسية"):
                             key="save_extracted_lab_results",
                             type="primary",
                             use_container_width=True
-                        ):
+                    ):
 
-                            saved_count = 0
+                        saved_count = 0
 
-                            for row in edited_results.to_dict("records"):
+                        for row in edited_results.to_dict("records"):
 
-                                selected = row.get("key")
-                                value = row.get("value")
+                            selected = row.get("key")
+                            value = row.get("value")
 
-                                if selected not in rules.LAB_TESTS:
-                                    continue
+                            if selected not in rules.LAB_TESTS:
+                                continue
 
-                                try:
-                                    value = float(value)
+                            try:
+                                value = float(value)
 
-                                    analysis = rules.evaluate_marker(
-                                        selected,
-                                        value,
-                                        lang="en" if EN else "ar"
-                                    )
-
-                                    range_low, range_high = effective_range(
-                                        selected, analysis, None, None
-                                    )
-
-                                    range_source = "default"
-
-                                    if range_low is None and range_high is None:
-                                        guide = guide_range(selected)
-
-                                        if guide:
-                                            range_low, range_high = guide
-                                            range_source = "guide"
-
-                                    item = {
-                                        "key": selected,
-                                        "value": value,
-                                        "status": normalize_status(
-                                            analysis.get("key")
-                                            or analysis.get("status")
-                                            or "unknown"
-                                        ),
-                                        "critical": bool(
-                                            analysis.get("is_critical", False)
-                                        ),
-                                        "low": range_low,
-                                        "high": range_high,
-                                        "range_source": range_source,
-                                        "date": datetime.now().strftime(
-                                            "%Y-%m-%d %H:%M"
-                                        )
-                                    }
-
-                                    item["status"] = resolve_status(item)
-
-                                    st.session_state.results.append(item)
-                                    saved_count += 1
-
-                                except (ValueError, TypeError):
-                                    continue
-                            if saved_count:
-                                success_box(
-                                    tr(
-                                        f"{saved_count} results saved successfully!",
-                                        f"تم حفظ {saved_count} من النتائج بنجاح!"
-                                    )
+                                analysis = rules.evaluate_marker(
+                                    selected,
+                                    value,
+                                    lang="en" if EN else "ar"
                                 )
 
-                                st.markdown(
-                                    "#### " + tr(
-                                        "Analysis of your results",
-                                        "تحليل نتائجك"
-                                    )
+                                range_low, range_high = effective_range(
+                                    selected, analysis, None, None
                                 )
 
-                                for item in reversed(st.session_state.results[-saved_count:]):
-                                    render_result(item)
-                            else:
-                                info_box(
-                                    tr(
-                                        "No valid results were available to save.",
-                                        "لا توجد نتائج صالحة للحفظ."
-                                    )
-                                )
+                                range_source = "default"
 
-                        if st.session_state.extracted_lab_notes:
-                            st.caption(
-                                st.session_state.extracted_lab_notes
+                                if range_low is None and range_high is None:
+                                    guide = guide_range(selected)
+
+                                    if guide:
+                                        range_low, range_high = guide
+                                        range_source = "guide"
+
+                                item = {
+                                    "key": selected,
+                                    "value": value,
+                                    "status": normalize_status(
+                                        analysis.get("key")
+                                        or analysis.get("status")
+                                        or "unknown"
+                                    ),
+                                    "critical": bool(
+                                        analysis.get("is_critical", False)
+                                    ),
+                                    "low": range_low,
+                                    "high": range_high,
+                                    "range_source": range_source,
+                                    "date": datetime.now().strftime(
+                                        "%Y-%m-%d %H:%M"
+                                    )
+                                }
+
+                                item["status"] = resolve_status(item)
+
+                                st.session_state.results.append(item)
+                                saved_count += 1
+
+                            except (ValueError, TypeError):
+                                continue
+                        if saved_count:
+                            success_box(
+                                tr(
+                                    f"{saved_count} results saved successfully!",
+                                    f"تم حفظ {saved_count} من النتائج بنجاح!"
+                                )
                             )
 
-                    else:
-
-                        info_box(
-                            tr(
-                                "No readable laboratory results were detected in this report.",
-                                "لم يتم العثور على نتائج تحاليل قابلة للقراءة في هذا التقرير."
+                            st.markdown(
+                                "#### " + tr(
+                                    "Analysis of your results",
+                                    "تحليل نتائجك"
+                                )
                             )
+
+                            for item in reversed(st.session_state.results[-saved_count:]):
+                                render_result(item)
+                        else:
+                            info_box(
+                                tr(
+                                    "No valid results were available to save.",
+                                    "لا توجد نتائج صالحة للحفظ."
+                                )
+                            )
+
+                    if st.session_state.extracted_lab_notes:
+                        st.caption(
+                            st.session_state.extracted_lab_notes
                         )
+
+                else:
+
+                    info_box(
+                        tr(
+                            "No readable laboratory results were detected in this report.",
+                            "لم يتم العثور على نتائج تحاليل قابلة للقراءة في هذا التقرير."
+                        )
+                    )
 
 # =========================================================
 # ENTER RESULTS
@@ -2970,7 +2964,7 @@ if page == tr("Home", "الرئيسية"):
 elif page == tr("Enter Results", "إدخال النتائج"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('Your laboratory results','نتائج تحاليلك')}</div>",
+        f"<div class='section-title'>{tr('Your laboratory results', 'نتائج تحاليلك')}</div>",
         unsafe_allow_html=True
     )
 
@@ -2982,7 +2976,7 @@ elif page == tr("Enter Results", "إدخال النتائج"):
     )
 
     with st.expander(
-        tr("Patient information (optional)", "معلومات المريض (اختيارية)")
+            tr("Patient information (optional)", "معلومات المريض (اختيارية)")
     ):
 
         st.session_state.patient_name = st.text_input(
@@ -3148,9 +3142,9 @@ elif page == tr("Enter Results", "إدخال النتائج"):
                     # "key" is the clean status code (above / below / within);
                     # "status" is only a display label.
                     raw_status = (
-                        analysis.get("key")
-                        or analysis.get("status")
-                        or "unknown"
+                            analysis.get("key")
+                            or analysis.get("status")
+                            or "unknown"
                     )
 
                     # Only language-independent data is stored. Names,
@@ -3214,7 +3208,7 @@ elif page == tr("Enter Results", "إدخال النتائج"):
 elif page == tr("My Results", "نتائجي"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('My Results','نتائجي')}</div>",
+        f"<div class='section-title'>{tr('My Results', 'نتائجي')}</div>",
         unsafe_allow_html=True
     )
 
@@ -3252,7 +3246,6 @@ elif page == tr("My Results", "نتائجي"):
             )
 
         if critical_count:
-
             error_box(
                 tr(
                     "Some results were flagged as potentially critical. Please seek prompt professional review.",
@@ -3294,7 +3287,7 @@ elif page == tr("My Results", "نتائجي"):
         )
 
         if st.button(
-            tr("Clear all results", "حذف جميع النتائج")
+                tr("Clear all results", "حذف جميع النتائج")
         ):
             st.session_state.results = []
             st.rerun()
@@ -3307,7 +3300,7 @@ elif page == tr("My Results", "نتائجي"):
 elif page == tr("Health Insights", "المعلومات الصحية"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('Health Insights','المعلومات الصحية')}</div>",
+        f"<div class='section-title'>{tr('Health Insights', 'المعلومات الصحية')}</div>",
         unsafe_allow_html=True
     )
 
@@ -3353,7 +3346,6 @@ elif page == tr("Health Insights", "المعلومات الصحية"):
             )
 
     if shown == 0:
-
         info_box(
             tr(
                 "No test matches your search.",
@@ -3369,7 +3361,7 @@ elif page == tr("Health Insights", "المعلومات الصحية"):
 elif page == tr("Find Hospitals", "المستشفيات"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('Find Hospitals','ابحث عن المستشفيات')}</div>",
+        f"<div class='section-title'>{tr('Find Hospitals', 'ابحث عن المستشفيات')}</div>",
         unsafe_allow_html=True
     )
 
@@ -3388,10 +3380,9 @@ elif page == tr("Find Hospitals", "المستشفيات"):
     st.session_state.city = city
 
     if city:
-
         maps_url = (
-            "https://www.google.com/maps/search/"
-            + quote_plus("hospitals near " + city)
+                "https://www.google.com/maps/search/"
+                + quote_plus("hospitals near " + city)
         )
 
         st.link_button(
@@ -3420,11 +3411,12 @@ elif page == tr("Find Hospitals", "المستشفيات"):
 elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('Meet Dr. Fero','تعرّف على د. فيرو')}</div>",
+        f"<div class='section-title'>{tr('Meet Dr. Fero', 'تعرّف على د. فيرو')}</div>",
         unsafe_allow_html=True
     )
 
     import base64
+
     mascot_html = "<span style='font-size:48px;'>⚕️</span>"
     if MASCOT_PATH.exists():
         b64 = base64.b64encode(MASCOT_PATH.read_bytes()).decode()
@@ -3453,7 +3445,7 @@ elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
 elif page == tr("About", "عن المنصة"):
 
     st.markdown(
-        f"<div class='section-title'>{tr('About FerosLab','عن FerosLab')}</div>",
+        f"<div class='section-title'>{tr('About FerosLab', 'عن FerosLab')}</div>",
         unsafe_allow_html=True
     )
 
@@ -3485,7 +3477,6 @@ elif page == tr("About", "عن المنصة"):
             "FerosLab أداة تثقيفية ولا تقوم بتشخيص الأمراض أو وصف العلاج أو استبدال الاستشارة الطبية. تختلف النطاقات المرجعية حسب الفرد والمختبر. النتائج غير الطبيعية لا تعني تلقائياً وجود حالة طارئة. اطلب المشورة الطبية دائماً، والرعاية العاجلة عند وجود أعراض شديدة."
         )
     )
-
 
 # =========================================================
 # FOOTER
