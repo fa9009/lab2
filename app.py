@@ -1731,6 +1731,22 @@ def extract_lab_report(uploaded_file):
         "results": results,
         "notes": notes
     }
+def render_dr_fero_chat():
+    import time
+    from urllib.parse import quote_plus
+
+    st.markdown(
+        "### " + tr("Chat with Dr. Fero", "تحدث مع د. فيرو")
+    )
+
+    st.write(
+        tr(
+            "Your personal health guide. Ask questions, describe symptoms, or find nearby medical care.",
+            "مرشدك الصحي الشخصي. اسأل عن صحتك أو صف أعراضك أو ابحث عن الرعاية الطبية القريبة."
+        )
+    )
+
+   
 
     if "dr_fero_messages" not in st.session_state:
         st.session_state.dr_fero_messages = []
