@@ -1732,29 +1732,13 @@ def render_dr_fero_chat():
     import time
     from urllib.parse import quote_plus
 
-    st.markdown("## Meet Dr. Fero")
+    
 
-    st.markdown(
-        "### Your friendly health information companion"
-    )
+    if "dr_fero_messages" not in st.session_state:
+        st.session_state.dr_fero_messages = []
 
-    st.write(
-        tr(
-            "Dr. Fero helps you understand laboratory terminology and health concepts in simple language.",
-            "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة."
-        )
-    )
-    image_col, chat_col = st.columns([1, 2], vertical_alignment="top")
-
-    with image_col:
-        st.image("dr_lens.png", width=220)
-
-    with chat_col:
-        if "dr_fero_messages" not in st.session_state:
-            st.session_state.dr_fero_messages = []
-
-        if "dr_fero_mode" not in st.session_state:
-            st.session_state.dr_fero_mode = "general"
+    if "dr_fero_mode" not in st.session_state:
+        st.session_state.dr_fero_mode = "general"
 
     if not get_gemini_api_key():
         info_box(
@@ -3407,7 +3391,6 @@ elif page == tr("Find Hospitals", "المستشفيات"):
 # =========================================================
 # DR. FERO
 # =========================================================
-
 elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
 
     st.markdown(
@@ -3415,20 +3398,33 @@ elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
         unsafe_allow_html=True
     )
 
-    import base64
+    st.markdown(
+        "### " + tr(
+            "Your friendly health information companion",
+            "رفيقك الودود للمعلومات الصحية"
+        )
+    )
 
+    st.write(
+        tr(
+            "Dr. Fero helps you understand laboratory terminology and health concepts in simple language.",
+            "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة."
+        )
+    )
+
+    import base64
     mascot_html = "<span style='font-size:48px;'>⚕️</span>"
     if MASCOT_PATH.exists():
         b64 = base64.b64encode(MASCOT_PATH.read_bytes()).decode()
-        mascot_html = f"<img src='data:image/png;base64,{b64}' style='width:105px; height:auto; flex-shrink:0;'>"
+        mascot_html = f"<img src='data:image/png;base64,{b64}' style='width:95px; height:auto; flex-shrink:0;'>"
 
     st.markdown(
         f"""
-        <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:14px; margin-top:8px; margin-bottom:12px;">
             {mascot_html}
             <div>
-                <h3 style="margin:0 0 6px 0;">{tr("Your friendly health information companion", "رفيقك الودود للمعلومات الصحية")}</h3>
-                <p style="margin:0; opacity:0.85;">{tr("Dr. Fero helps you understand laboratory terminology and health concepts in simple language.", "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة.")}</p>
+                <h3 style="margin:0 0 4px 0;">{tr("Chat with Dr. Fero", "تحدث مع د. فيرو")}</h3>
+                <p style="margin:0; opacity:0.85;">{tr("Your personal health guide. Ask questions, describe symptoms, or find nearby medical care.", "مرشدك الصحي الشخصي. اسأل عن صحتك أو صف أعراضك أو ابحث عن الرعاية الطبية القريبة.")}</p>
             </div>
         </div>
         """,
@@ -3436,6 +3432,7 @@ elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
     )
 
     render_dr_fero_chat()
+
 
 
 # =========================================================
