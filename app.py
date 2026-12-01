@@ -1546,8 +1546,12 @@ def extract_lab_report(uploaded_file):
     import fitz
     import pytesseract
     from PIL import Image
-
     import os
+    import shutil
+    
+    tesseract_path = shutil.which("tesseract")
+    if tesseract_path:
+       pytesseract.pytesseract.tesseract_cmd = tesseract_path
    
     file_bytes = uploaded_file.getvalue()
     filename = uploaded_file.name.lower()
