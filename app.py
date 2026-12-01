@@ -1732,7 +1732,7 @@ def render_dr_fero_chat():
     import time
     from urllib.parse import quote_plus
 
-    
+
 
     if "dr_fero_messages" not in st.session_state:
         st.session_state.dr_fero_messages = []
@@ -3392,6 +3392,8 @@ elif page == tr("Find Hospitals", "المستشفيات"):
 # DR. FERO
 # =========================================================
 elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
+    import io, base64
+    from PIL import Image
 
     st.markdown(
         f"<div class='section-title'>{tr('Meet Dr. Fero', 'تعرّف على د. فيرو')}</div>",
@@ -3412,11 +3414,14 @@ elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
         )
     )
 
-    import base64
     mascot_html = "<span style='font-size:48px;'>⚕️</span>"
     if MASCOT_PATH.exists():
-        b64 = base64.b64encode(MASCOT_PATH.read_bytes()).decode()
-        mascot_html = f"<img src='data:image/png;base64,{b64}' style='width:95px; height:auto; flex-shrink:0;'>"
+        img = Image.open(MASCOT_PATH)
+        img.thumbnail((250, 250))
+        buf = io.BytesIO()
+        img.save(buf, format="WEBP", quality=85)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        mascot_html = f"<img src='data:image/webp;base64,{b64}' style='width:95px; height:auto; flex-shrink:0;'>"
 
     st.markdown(
         f"""
