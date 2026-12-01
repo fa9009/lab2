@@ -1738,10 +1738,10 @@ def render_dr_fero_chat():
     import time
     from urllib.parse import quote_plus
 
-    image_col, chat_col = st.columns([1, 2])
+    image_col, chat_col = st.columns([1, 5], vertical_alignment="center")
 
     with image_col:
-        st.image("dr_lens.png", use_container_width=True)
+        st.image("dr_lens.png", width=110)
 
     with chat_col:
         st.markdown(
@@ -1754,6 +1754,7 @@ def render_dr_fero_chat():
                 "مرشدك الصحي الشخصي. اسأل عن صحتك أو صف أعراضك أو ابحث عن الرعاية الطبية القريبة."
             )
         )
+
 
     if "dr_fero_messages" not in st.session_state:
         st.session_state.dr_fero_messages = []
