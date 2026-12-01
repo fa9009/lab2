@@ -3432,35 +3432,26 @@ elif page == tr("Ask Dr. Fero", "اسأل د. فيرو"):
         unsafe_allow_html=True
     )
 
-    left, right = st.columns([1, 2])
+    import base64
+    mascot_html = "<span style='font-size:48px;'>⚕️</span>"
+    if MASCOT_PATH.exists():
+        b64 = base64.b64encode(MASCOT_PATH.read_bytes()).decode()
+        mascot_html = f"<img src='data:image/png;base64,{b64}' style='width:105px; height:auto; flex-shrink:0;'>"
 
-    with left:
+    st.markdown(
+        f"""
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+            {mascot_html}
+            <div>
+                <h3 style="margin:0 0 6px 0;">{tr("Your friendly health information companion", "رفيقك الودود للمعلومات الصحية")}</h3>
+                <p style="margin:0; opacity:0.85;">{tr("Dr. Fero helps you understand laboratory terminology and health concepts in simple language.", "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة.")}</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-        if MASCOT_PATH.exists():
-            st.image(
-                str(MASCOT_PATH),
-                use_container_width=True
-            )
-        else:
-            st.markdown("# ⚕️")
-
-    with right:
-
-        st.markdown(
-            "### " + tr(
-                "Your friendly health information companion",
-                "رفيقك الودود للمعلومات الصحية"
-            )
-        )
-
-        st.write(
-            tr(
-                "Dr. Fero helps you understand laboratory terminology and health concepts in simple language.",
-                "يساعدك د. فيرو على فهم مصطلحات التحاليل والمفاهيم الصحية بلغة بسيطة."
-            )
-        )
-
-        render_dr_fero_chat()
+    render_dr_fero_chat()
 
 
 # =========================================================
