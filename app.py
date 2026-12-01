@@ -1755,11 +1755,11 @@ def render_dr_fero_chat():
             )
         )
 
-      if "dr_fero_messages" not in st.session_state:
-         st.session_state.dr_fero_messages = []
+    if "dr_fero_messages" not in st.session_state:
+        st.session_state.dr_fero_messages = []
 
-      if "dr_fero_mode" not in st.session_state:
-         st.session_state.dr_fero_mode = "general"
+    if "dr_fero_mode" not in st.session_state:
+        st.session_state.dr_fero_mode = "general"
 
     if not get_gemini_api_key():
         info_box(
